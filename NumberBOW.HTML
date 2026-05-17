@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>炸彈1~100要爆了!</title>
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+
+            display: flex;
+            justify-content: center; 
+            align-items: flex-start; 
+            padding-top: 50px;     
+            margin: 0;
+            min-height: calc(100vh - 50px); 
+        }
+
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-sizing: border-box; 
+        }
+
+        h1 { color: #000000; margin-top: 0; } 
+
+        .range-hint {
+            font-size: 24px;
+            font-weight: bold;
+            color: #000000;
+            margin: 20px 0;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            font-size: 16px;
+            width: 100px;
+            text-align: center;
+            border: 2px solid #ff0000;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #ff0101;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #27ae60; }
+
+        button:disabled { background-color: #95a5a6; cursor: not-allowed; }
+
+        .message { margin-top: 20px; font-weight: bold; color: #555; }
+
+        .restart-btn {
+            background-color: #3498db;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .restart-btn:hover { background-color: #2980b9; }
+
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>數字炸彈</h1>
+    <p>請從範圍中拆一個數字，你共有 <span id="chances-left" style="color:red; font-weight:bold;">10</span> 次機會！</p>
+    
+    <div class="range-hint" id="range-text">1 ~ 100</div>
+
+    <input type="number" id="guess-input" min="1" max="100" placeholder="輸入數字">
+    <button id="submit-btn" onclick="checkGuess()">拆！</button>
+    
+    <div class="message" id="message-text"></div>
+    <button class="restart-btn" id="restart-btn" onclick="initGame()">重新開始</button>
+</div>
+
+<script>
+    let targetNumber;
+    let minRange;
+    let maxRange;
+    let attemptsLeft;
+
+    const rangeText = document.getElementById('range-text');
+    const guessInput = document.getElementById('guess-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const messageText = document.getElementById('message-text');
+    const chancesLeftText = document.getElementById('chances-left');
+    const restartBtn = document.getElementById('restart-btn');
+
+    function initGame() {
+        targetNumber = Math.floor(Math.random() * 100) + 1;
+        minRange = 1;
+        maxRange = 100;
+        attemptsLeft = 10;
+
+        rangeText.textContent = `${minRange} ~ ${maxRange}`;
+        chancesLeftText.textContent = attemptsLeft;
+        messageText.textContent = '';
+        messageText.style.color = '#555';
+        guessInput.value = '';
+        guessInput.disabled = false;
+        submitBtn.disabled = false;
+        restartBtn.style.display = 'none';
+        
+        updateInputBounds();
+        console.log(`(偷看答案: ${targetNumber})`);
+    }
+
+    function updateInputBounds() {
+        guessInput.min = minRange;
+        guessInput.max = maxRange;
+    }
+
+    function checkGuess() {
+        const userGuess = parseInt(guessInput.value);
+
+        if (isNaN(userGuess) || userGuess < minRange || userGuess > maxRange) {
+            messageText.textContent = `請輸入 ${minRange} 到 ${maxRange} 之間的有效數字！`;
+            messageText.style.color = '#f39c12';
+            return;
+        }
+
+        attemptsLeft--;
+        chancesLeftText.textContent = attemptsLeft;
+
+        if (userGuess === targetNumber) {
+            messageText.textContent = `答對了！答案就是 ${targetNumber}！`;
+            messageText.style.color = '#2ecc71';
+            endGame();
+        } else if (attemptsLeft === 0) {
+            messageText.textContent = `結束！你被炸死了。答案是 ${targetNumber}。`;
+            messageText.style.color = '#e74c3c';
+            endGame();
+        } else {
+            if (userGuess < targetNumber) {
+                minRange = userGuess + 1;
+                messageText.textContent = '小了。';
+                messageText.style.color = '#3498db';
+            } else {
+                maxRange = userGuess - 1;
+                messageText.textContent = '大了。';
+                messageText.style.color = '#3498db';
+            }
+            rangeText.textContent = `${minRange} ~ ${maxRange}`;
+            updateInputBounds();
+            guessInput.value = '';
+            guessInput.focus();
+        }
+    }
+
+    function endGame() {
+        guessInput.disabled = true;
+        submitBtn.disabled = true;
+        restartBtn.style.display = 'inline-block';
+    }
+
+    guessInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !submitBtn.disabled) {
+            checkGuess();
+        }
+    });
+
+    window.onload = initGame;
+</script>
+
+</body>
+</html>
